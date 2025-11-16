@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landing Page Cyberpunk</title>
+    
+    <!-- Importando fontes futuristas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* * ================================================
+         * CSS VARIABLES (Variáveis de Tema)
+         * ================================================
+        */
+        :root {
+            /* Tema Padrão (Cidade Corporativa - Light Mode) */
+            --bg-color: #f0f4f8; /* Cinza-azulado bem claro */
+            --text-color: #1a202c; /* Azul-escuro (quase preto) */
+            --nav-bg: rgba(255, 255, 255, 0.7);
+            --primary-color: #007aff; /* Azul corporativo */
+            --primary-glow: rgba(0, 122, 255, 0.4);
+            --card-bg: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            
+            /* Fontes */
+            --font-heading: 'Orbitron', sans-serif; /* Fonte futurista */
+            --font-body: 'Inter', sans-serif; /* Fonte limpa */
+        }
+
+        /* * ================================================
+         * TEMA RUAS NEON (Neon Nights - Dark Mode)
+         * ================================================
+         * Quando o body tiver a classe .neon-mode,
+         * essas variáveis vão sobrescrever as padrões.
+        */
+        body.neon-mode {
+            --bg-color: #0f172a; /* Azul-marinho muito escuro */
+            --text-color: #e2e8f0; /* Cinza-claro */
+            --nav-bg: rgba(15, 23, 42, 0.7);
+            --primary-color: #00f0ff; /* Ciano Neon */
+            --primary-glow: rgba(0, 240, 255, 0.5);
+            --card-bg: #1e293b; /* Azul-acinzentado escuro */
+            --shadow-color: rgba(0, 0, 0, 0.4);
+        }
+
+        /* * ================================================
+         * ESTILOS GLOBAIS (Reset e Base)
+         * ================================================
+        */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.4s ease, color 0.4s ease;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* * ================================================
+         * COMPONENTES (Botão Switcher)
+         * ================================================
+        */
+        .theme-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .switch-label {
+            cursor: pointer;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+            background-color: var(--card-bg);
+            border: 2px solid var(--text-color);
+            border-radius: 34px;
+            position: relative;
+            transition: background-color 0.3s;
+        }
+
+        .switch-label::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: var(--text-color);
+            transition: transform 0.3s ease, background-color 0.3s;
+        }
+
+        #theme-toggle {
+            display: none; /* Esconde o checkbox real */
+        }
+
+        /* Animação do botão */
+        #theme-toggle:checked + .switch-label {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        #theme-toggle:checked + .switch-label::after {
+            background-color: #0f172a; /* Fica escuro no modo neon */
+            transform: translateX(26px);
+        }
+        
+        body.neon-mode #theme-toggle:checked + .switch-label::after {
+             background-color: #fff;
+        }
+
+
+        /* Acessibilidade */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        /* * ================================================
+         * LAYOUT (Header, Nav, Main, Footer)
+         * ================================================
+        */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* --- Header & Navegação --- */
+        .main-header {
+            width: 100%;
+            padding: 1.5rem 0;
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 100;
+            border-bottom: 1px solid var(--shadow-color);
+            transition: background-color 0.4s ease;
+        }
+
+        .main-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary-color);
+            text-decoration: none;
+            letter-spacing: 2px;
+            /* Efeito de brilho no MODO NEON */
+            transition: text-shadow 0.4s ease, color 0.4s ease;
+        }
+
+        body.neon-mode .logo {
+            text-shadow: 0 0 8px var(--primary-glow), 0 0 12px var(--primary-color);
+        }
+
+        .main-nav ul {
+            list-style: none;
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .main-nav a {
+            font-family: var(--font-body);
+            font-weight: 500;
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 1rem;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .main-nav a:hover {
+            color: var(--primary-color);
+        }
+
+        /* --- Seção Hero --- */
+        .hero {
+            height: 60vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            background-image: url('https://placehold.co/1200x600/f0f4f8/1a202c?text=Cidade+Corporativa');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            transition: background-image 0.5s ease;
+        }
+        
+        /* Imagem do Modo Neon */
+        body.neon-mode .hero {
+            background-image: url('https://placehold.co/1200x600/0f172a/00f0ff?text=Ruas+Neon');
+        }
+
+        /* Overlay para escurecer a imagem */
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            opacity: 0.6;
+            transition: background 0.4s ease;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            color: var(--primary-color);
+            letter-spacing: 3px;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px var(--shadow-color);
+            transition: text-shadow 0.4s ease, color 0.4s ease;
+        }
+
+        body.neon-mode .hero h1 {
+            text-shadow: 0 0 10px var(--primary-glow), 0 0 15px var(--primary-color);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            max-width: 600px;
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        body.neon-mode .cta-button {
+            color: #0f172a; /* Texto escuro no botão neon */
+        }
+
+        .cta-button:hover {
+            background-color: transparent;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px var(--shadow-color);
+        }
+
+        /* --- Seção de Conteúdo --- */
+        .content-section {
+            padding: 4rem 0;
+        }
+
+        .content-section h2 {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 2.5rem;
+            color: var(--primary-color);
+            transition: text-shadow 0.4s ease, color 0.4s ease;
+        }
+        
+        body.neon-mode .content-section h2 {
+            text-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 8px 20px var(--shadow-color);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px var(--shadow-color);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .card h3 {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* --- Footer --- */
+        .main-footer {
+            padding: 2rem 0;
+            text-align: center;
+            border-top: 1px solid var(--shadow-color);
+            margin-top: 2rem;
+        }
+
+        /* --- Responsividade --- */
+        @media (max-width: 768px) {
+            .main-header .container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .main-nav ul {
+                gap: 1rem;
+            }
+            
+            .hero {
+                height: auto;
+                padding: 4rem 2rem;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 
+      ================================================
+      INTERRUPTOR DE TEMA (O CONECTOR)
+      ================================================
+    -->
+    <div class="theme-switcher">
+        <input type="checkbox" id="theme-toggle">
+        <label class="switch-label" for="theme-toggle">
+            <span class="sr-only">Ativar Modo Neon</span>
+        </label>
+    </div>
+
+    <!-- 
+      ================================================
+      HEADER (Cabeçalho e Navegação)
+      ================================================
+    -->
+    <header class="main-header">
+        <div class="container">
+            <a href="#" class="logo">NEO-VERIDIA</a>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#">Setor-A</a></li>
+                    <li><a href="#">Implantes</a></li>
+                    <li><a href="#">Corporações</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 
+      ================================================
+      CONTEÚDO PRINCIPAL
+      ================================================
+    -->
+    <main>
+
+        <!-- --- Seção Hero --- -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>O Futuro é Agora</h1>
+                <p>Navegue pelos data-streams de Neo-Veridia, onde corporações controlam o céu e as ruas brilham com neon.</p>
+                <a href="#" class="cta-button">Conecte-se à Rede</a>
+            </div>
+        </section>
+
+        <!-- --- Seção de Conteúdo (Cards) --- -->
+        <section class="content-section">
+            <div class="container">
+                <h2>Distritos da Cidade</h2>
+                <div class="card-grid">
+                    <!-- Card 1 -->
+                    <article class="card">
+                        <img src="https://placehold.co/400x200/007aff/f0f4f8?text=Alta+Tecnologia" alt="Imagem de alta tecnologia" class="card-image">
+                        <div class="card-content">
+                            <h3>Alta Tecnologia</h3>
+                            <p>Aprimore seus sentidos com implantes cibernéticos de última geração. Veja mais, corra mais rápido, seja mais.</p>
+                        </div>
+                    </article>
+                    <!-- Card 2 -->
+                    <article class="card">
+                        <img src="https://placehold.co/400x200/1a202c/f0f4f8?text=Torre+Vektor" alt="Imagem da torre corporativa" class="card-image">
+                        <div class="card-content">
+                            <h3>Torre da Megacorp</h3>
+                            <p>Do topo da Torre Vektor, a Megacorp observa toda a cidade, controlando o fluxo de informação e poder.</p>
+                        </div>
+                    </article>
+                    <!-- Card 3 -->
+                    <article class="card">
+                        <img src="https://placehold.co/400x200/5a67d8/f0f4f8?text=Mercado+Clandestino" alt="Imagem de um mercado neon" class="card-image">
+                        <div class="card-content">
+                            <h3>Mercado Clandestino</h3>
+                            <p>Nas sombras da cidade, encontre tecnologia que a VektorCorp não quer que você veja. O risco é alto, mas a recompensa é maior.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 
+      ================================================
+      FOOTER (Rodapé)
+      ================================================
+    -->
+    <footer class="main-footer">
+        <div class="container">
+            <p>&copy; 2077. Construído em Neo-Veridia. Cuidado com a VektorCorp.</p>
+        </div>
+    </footer>
+
+
+    <!-- 
+      ================================================
+      JAVASCRIPT (Para o Theme Switcher)
+      ================================================
+    -->
+    <script>
+        // Espera o documento carregar
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Encontra o checkbox e o body
+            const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
+
+            // 2. Adiciona um "ouvinte" que reage a mudanças (click)
+            themeToggle.addEventListener('change', () => {
+                // 3. Adiciona ou remove a classe .neon-mode
+                //    baseado se o checkbox está marcado ou não.
+                body.classList.toggle('neon-mode', themeToggle.checked);
+            });
+            
+        });
+    </script>
+</body>
+</html>
